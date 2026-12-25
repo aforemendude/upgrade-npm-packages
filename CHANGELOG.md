@@ -1,11 +1,17 @@
 # Changelog
 
+## 5.0.0 - 2026-12-25
+
+### Changed
+
+- Require Node.js 22.22.2 or newer.
+- Upgrade dependencies to their latest versions.
+
 ## 4.0.3 - 2026-12-25
 
 ### Changed
 
 - Switch to the MIT + NO CLAUDE License (MITNC-1.0).
-- Set the npm license field to `SEE LICENSE IN LICENSE`.
 
 ## 4.0.2 - 2026-08-09
 
