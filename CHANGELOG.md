@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.1.0 - 2026-12-25
+
+### Added
+
+- Support npm 12 and validate that the installed npm major version is 11 or 12.
+
 ## 5.0.0 - 2026-12-25
 
 ### Changed
