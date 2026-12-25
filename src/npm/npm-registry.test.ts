@@ -40,6 +40,29 @@ describe('npm-registry', () => {
       expect(runNpmCommand).toHaveBeenCalledWith(['view', '@scope/package', 'versions', 'time', '--json']);
     });
 
+    it('reads registry metadata from npm 12 one-element response arrays', async () => {
+      vi.mocked(runNpmCommand).mockResolvedValueOnce({
+        stderr: '',
+        stdout: JSON.stringify([
+          {
+            time: {
+              '1.0.0': '2025-01-01T00:00:00.000Z',
+              '2.0.0': '2025-02-01T00:00:00.000Z',
+            },
+            versions: ['1.0.0', '2.0.0'],
+          },
+        ]),
+      });
+
+      await expect(getPackageVersionMetadata('@scope/package')).resolves.toEqual({
+        versions: ['1.0.0', '2.0.0'],
+        versionTimes: {
+          '1.0.0': '2025-01-01T00:00:00.000Z',
+          '2.0.0': '2025-02-01T00:00:00.000Z',
+        },
+      });
+    });
+
     it('normalizes a single version and invalid version-time metadata', async () => {
       vi.mocked(runNpmCommand).mockResolvedValueOnce({
         stderr: '',
@@ -76,6 +99,15 @@ describe('npm-registry', () => {
       await expect(isPackageVersionDeprecated('@scope/package', '1.0.0')).resolves.toBe(true);
       expect(runNpmCommand).toHaveBeenCalledTimes(1);
       expect(runNpmCommand).toHaveBeenCalledWith(['view', '@scope/package@1.0.0', 'deprecated', '--json']);
+    });
+
+    it('reads a deprecation message from an npm 12 one-element response array', async () => {
+      vi.mocked(runNpmCommand).mockResolvedValueOnce({
+        stderr: '',
+        stdout: '["Use 2.x instead"]\n',
+      });
+
+      await expect(isPackageVersionDeprecated('@scope/package', '1.0.0')).resolves.toBe(true);
     });
 
     it.each(['', 'undefined', '""', 'false'])('reports %p as not deprecated', async (stdout) => {

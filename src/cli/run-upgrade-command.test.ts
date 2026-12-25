@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitWorktreeSafetyError, requireCleanGitWorktree } from '../git/require-clean-git-worktree';
+import { UnsupportedNpmVersionError, validateNpmVersion } from '../npm/validate-npm-version';
 import { findPackageJsonFiles } from '../package-json/find-package-json-files';
 import { upgradePackageJson } from '../package-json/upgrade-package-json';
 import { forceReinstallDependencies } from '../reinstall/force-reinstall-dependencies';
@@ -14,6 +15,11 @@ vi.mock('../package-json/find-package-json-files', () => ({
 vi.mock('../git/require-clean-git-worktree', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../git/require-clean-git-worktree')>()),
   requireCleanGitWorktree: vi.fn().mockResolvedValue(undefined),
+}));
+
+vi.mock('../npm/validate-npm-version', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../npm/validate-npm-version')>()),
+  validateNpmVersion: vi.fn().mockResolvedValue('12.2.3'),
 }));
 
 vi.mock('../package-json/upgrade-package-json', () => ({
@@ -37,6 +43,7 @@ vi.mock('../utils/logger', () => ({
 describe('runUpgradeCommand', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(validateNpmVersion).mockResolvedValue('12.2.3');
     vi.mocked(requireCleanGitWorktree).mockResolvedValue(undefined);
     vi.mocked(findPackageJsonFiles).mockResolvedValue(['/repo/package.json', '/repo/packages/app/package.json']);
     vi.mocked(forceReinstallDependencies).mockResolvedValue(undefined);
@@ -47,6 +54,7 @@ describe('runUpgradeCommand', () => {
     await runUpgradeCommand({ args: [], workingDirectory: '/repo' });
 
     expect(logger.setColorEnabled).toHaveBeenCalledWith(true);
+    expect(validateNpmVersion).toHaveBeenCalledTimes(1);
     expect(requireCleanGitWorktree).toHaveBeenCalledTimes(1);
     expect(requireCleanGitWorktree).toHaveBeenCalledWith('/repo');
     expect(findPackageJsonFiles).toHaveBeenCalledWith('/repo', { allowSymlinks: false });
@@ -64,6 +72,33 @@ describe('runUpgradeCommand', () => {
     );
     expect(logger.success).toHaveBeenCalledTimes(1);
     expect(logger.success).toHaveBeenCalledWith('Finished processing all package.json files.');
+  });
+
+  it('validates the npm version before checking the Git worktree', async () => {
+    const operationOrder: string[] = [];
+    vi.mocked(validateNpmVersion).mockImplementation(async () => {
+      operationOrder.push('npm');
+      return '12.2.3';
+    });
+    vi.mocked(requireCleanGitWorktree).mockImplementation(async () => {
+      operationOrder.push('git');
+    });
+
+    await runUpgradeCommand({ args: [], workingDirectory: '/repo' });
+
+    expect(operationOrder).toEqual(['npm', 'git']);
+  });
+
+  it('stops before checking Git or discovering files when the npm version is unsupported', async () => {
+    const versionError = new UnsupportedNpmVersionError('13.0.0');
+    vi.mocked(validateNpmVersion).mockRejectedValueOnce(versionError);
+
+    await expect(runUpgradeCommand({ args: [], workingDirectory: '/repo' })).rejects.toBe(versionError);
+
+    expect(requireCleanGitWorktree).not.toHaveBeenCalled();
+    expect(findPackageJsonFiles).not.toHaveBeenCalled();
+    expect(upgradePackageJson).not.toHaveBeenCalled();
+    expect(forceReinstallDependencies).not.toHaveBeenCalled();
   });
 
   it('stops before discovering files when the Git worktree is dirty', async () => {
@@ -193,6 +228,7 @@ describe('runUpgradeCommand', () => {
     });
 
     expect(logger.info).toHaveBeenCalledWith(getHelpMessage());
+    expect(validateNpmVersion).not.toHaveBeenCalled();
     expect(requireCleanGitWorktree).not.toHaveBeenCalled();
     expect(findPackageJsonFiles).not.toHaveBeenCalled();
     expect(upgradePackageJson).not.toHaveBeenCalled();

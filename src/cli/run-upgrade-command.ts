@@ -1,6 +1,7 @@
 import { name, version } from '../../package.json';
 import { requireCleanGitWorktree } from '../git/require-clean-git-worktree';
 import { createCachedNpmRegistry } from '../npm/npm-registry';
+import { validateNpmVersion } from '../npm/validate-npm-version';
 import { findPackageJsonFiles } from '../package-json/find-package-json-files';
 import { upgradePackageJson } from '../package-json/upgrade-package-json';
 import { forceReinstallDependencies } from '../reinstall/force-reinstall-dependencies';
@@ -29,6 +30,8 @@ export const runUpgradeCommand = async ({ args, workingDirectory }: RunUpgradeCo
     logger.info(getHelpMessage());
     return;
   }
+
+  await validateNpmVersion();
 
   if (options.allowDirty) {
     logger.warn('Skipping the clean Git worktree check because --allow-dirty was passed.');

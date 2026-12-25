@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitWorktreeSafetyError } from '../git/require-clean-git-worktree';
+import { UnsupportedNpmVersionError } from '../npm/validate-npm-version';
 import { PackageJsonSymlinkError } from '../package-json/find-package-json-files';
 import { ReinstallSafetyError } from '../reinstall/force-reinstall-dependencies';
 import { logger } from '../utils/logger';
@@ -82,6 +83,17 @@ describe('runCli', () => {
     expect(process.exit).toHaveBeenCalledTimes(1);
     expect(process.exit).toHaveBeenCalledWith(1);
     expect(logger.error).toHaveBeenCalledWith(worktreeError.message);
+    expect(logger.info).not.toHaveBeenCalled();
+  });
+
+  it('reports an unsupported npm version and exits with an error', async () => {
+    const versionError = new UnsupportedNpmVersionError('13.0.0');
+    vi.mocked(runUpgradeCommand).mockRejectedValueOnce(versionError);
+
+    await expect(runCli()).rejects.toThrow('process.exit: 1');
+    expect(process.exit).toHaveBeenCalledTimes(1);
+    expect(process.exit).toHaveBeenCalledWith(1);
+    expect(logger.error).toHaveBeenCalledWith(versionError.message);
     expect(logger.info).not.toHaveBeenCalled();
   });
 

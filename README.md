@@ -13,8 +13,12 @@ deduplicated, so a file reached through multiple paths is processed only once.
 ## Requirements
 
 - Node.js 22.22.2 or newer
-- npm
+- npm 11 or npm 12
 - Git, unless the clean-worktree check is bypassed with `--allow-dirty`
+
+Only npm major versions 11 and 12 are supported. The CLI checks the installed npm major version before scanning and
+exits with an error for any other major version so incompatible `npm view --json` output cannot cause silent upgrade
+failures.
 
 ## Installation
 
@@ -120,6 +124,8 @@ be interpreted as a SemVer major version:
 
 ## Failure Behavior
 
+- If the npm version cannot be determined or its major version is not 11 or 12, the command exits before scanning or
+  processing any manifests.
 - If Git is unavailable, the current directory is not inside a Git worktree, or that worktree has uncommitted changes,
   the command exits before discovering or processing manifests unless `--allow-dirty` is passed.
 - If a symbolic-link `package.json` is found without `--allow-symlinks`, the command reports its path and exits before

@@ -15,6 +15,21 @@ describe('parseNpmJsonOutput', () => {
     });
   });
 
+  it.each([
+    ['[{"versions":["1.0.0"],"time":{}}]\n', { time: {}, versions: ['1.0.0'] }],
+    ['["Use 2.x instead"]\n', 'Use 2.x instead'],
+    ['[false]\n', false],
+  ])('unwraps a one-element npm 12 result from %p', (output, expected) => {
+    expect(parseNpmJsonOutput(output, null)).toEqual(expected);
+  });
+
+  it.each(['[]', '["one","two"]', '[{"version":"1.0.0"},{"version":"2.0.0"}]'])(
+    'preserves arrays that do not contain exactly one npm 12 result from %p',
+    (output) => {
+      expect(parseNpmJsonOutput(output, null)).toEqual(JSON.parse(output));
+    },
+  );
+
   it('propagates a syntax error for malformed JSON', () => {
     expect(() => parseNpmJsonOutput('{invalid', null)).toThrow(SyntaxError);
   });
