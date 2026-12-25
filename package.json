@@ -7,18 +7,18 @@
     "url": "https://github.com/aforemendude/upgrade-npm-packages/issues"
   },
   "dependencies": {
-    "cross-spawn": "7.0.6",
+    "cross-spawn": "8.0.0",
     "npm-package-arg": "14.0.0",
-    "semver": "7.8.5"
+    "semver": "7.8.6"
   },
   "description": "A CLI tool that recursively upgrades npm package dependencies to the latest eligible versions.",
   "devDependencies": {
     "@types/cross-spawn": "6.0.6",
     "@types/node": "22.20.8",
     "@types/npm-package-arg": "6.1.4",
-    "@types/semver": "7.7.1",
-    "prettier": "3.9.6",
-    "typescript": "7.0.2",
+    "@types/semver": "7.8.0",
+    "prettier": "3.10.3",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   },
   "devEngines": {
