@@ -1,13 +1,13 @@
 import { EventEmitter } from 'events';
 import { Readable } from 'stream';
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { logger } from '../utils/logger';
 import { getLatestPackageVersion, getLatestPackageVersionOfMajor } from './get-latest-version';
 import { createCachedNpmRegistry } from './npm-registry';
 
 vi.mock('cross-spawn', () => ({
-  default: vi.fn(),
+  spawn: vi.fn(),
 }));
 
 vi.mock('../utils/logger', () => ({

@@ -1,5 +1,5 @@
 import type { ExecFileOptions } from 'child_process';
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 
 export type NpmCommandResult = {
   stderr: string;

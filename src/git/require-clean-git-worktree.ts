@@ -1,4 +1,4 @@
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 
 const GIT_STATUS_ARGUMENTS = ['status', '--porcelain=v1', '--untracked-files=all', '--ignore-submodules=none'] as const;
 

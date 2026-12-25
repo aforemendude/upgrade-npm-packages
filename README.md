@@ -12,7 +12,7 @@ deduplicated, so a file reached through multiple paths is processed only once.
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22.22.2 or newer
 - npm
 - Git, unless the clean-worktree check is bypassed with `--allow-dirty`
 
@@ -152,7 +152,7 @@ execution are likewise centralized so registry and installation modules do not d
 
 ## Development
 
-Development requires Node.js 22.12 or newer. The published CLI continues to support Node.js 20 or newer.
+Development and the published CLI require Node.js 22.22.2 or newer.
 
 ```bash
 # Compile TypeScript

@@ -1,10 +1,10 @@
 import { EventEmitter } from 'events';
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GitWorktreeSafetyError, requireCleanGitWorktree } from './require-clean-git-worktree';
 
 vi.mock('cross-spawn', () => ({
-  default: vi.fn(),
+  spawn: vi.fn(),
 }));
 
 type MockChild = EventEmitter & {

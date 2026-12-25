@@ -1,10 +1,10 @@
 import { EventEmitter } from 'events';
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { runNpmCommand } from './run-npm-command';
 
 vi.mock('cross-spawn', () => ({
-  default: vi.fn(),
+  spawn: vi.fn(),
 }));
 
 type MockChild = EventEmitter & {
