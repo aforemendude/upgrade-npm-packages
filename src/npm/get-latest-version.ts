@@ -55,7 +55,11 @@ export const getLatestPackageVersion = async (
   upgradeRange?: string,
 ): Promise<string> => {
   return safelyFetchLatestVersion(
-    { packageName, currentReference, upgradeRange },
+    {
+      packageName,
+      currentReference,
+      upgradeRange,
+    },
     `Could not determine an eligible version for ${packageName}. Skipping...`,
     npmRegistry,
   );
@@ -68,7 +72,11 @@ export const getLatestPackageVersionOfMajor = async (
   npmRegistry: NpmRegistry = uncachedNpmRegistry,
 ): Promise<string> => {
   return safelyFetchLatestVersion(
-    { packageName, currentReference, major },
+    {
+      packageName,
+      currentReference,
+      major,
+    },
     `Could not determine an eligible version for ${packageName} in major ${major}. Skipping...`,
     npmRegistry,
   );

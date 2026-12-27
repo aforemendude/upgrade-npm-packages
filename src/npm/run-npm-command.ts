@@ -33,7 +33,10 @@ export const runNpmCommand = (args: string[], options: ExecFileOptions = {}): Pr
         return;
       }
 
-      resolve({ stdout, stderr });
+      resolve({
+        stdout,
+        stderr,
+      });
     });
   });
 };
