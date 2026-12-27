@@ -2,6 +2,8 @@
 
 ## Coding style
 
+If Prettier output conflicts with either rule above, let the user know and follow the Prettier formatting.
+
 ### Control-flow statements
 
 Always wrap `if`, `else`, `for`, `for...in`, `for...of`, `while`, and `do...while` bodies in braces, even when the body
@@ -32,5 +34,3 @@ Anonymous arrow functions passed inline as callbacks may keep a single-line expr
 ```ts
 const normalized = values.map((value) => value.trim());
 ```
-
-Format changed files with Prettier unless that formatting conflicts with these rules.
