@@ -53,11 +53,12 @@ export const selectLatestEligibleVersion = async ({
   const currentParsedVersion = currentReference ? parse(currentReference) : null;
   const currentVersion = currentParsedVersion?.version;
   const rangeReference = upgradeRange ?? getRangeReference(currentReference);
-  const allowPrerelease = currentParsedVersion
-    ? currentParsedVersion.prerelease.length > 0
-    : rangeReference
-      ? rangeAllowsPrerelease(rangeReference)
-      : false;
+  let allowPrerelease = false;
+  if (currentParsedVersion) {
+    allowPrerelease = currentParsedVersion.prerelease.length > 0;
+  } else if (rangeReference) {
+    allowPrerelease = rangeAllowsPrerelease(rangeReference);
+  }
   const includePrerelease = upgradeRange ? (currentParsedVersion?.prerelease.length ?? 0) > 0 : allowPrerelease;
   const ageEligibleVersions: string[] = [];
   const satisfyingRangeVersions: string[] = [];

@@ -45,11 +45,24 @@ export const upgradeDependencySection = async (
     const selectsSameMajor = usesSameMajorPolicy && currentMajor !== null;
     const selectionConstraint =
       usesSameMajorPolicy && !selectsSameMajor ? target.versionReference : (currentVersion ?? target.versionReference);
-    const selectedVersion = selectsSameMajor
-      ? await getLatestPackageVersionOfMajor(target.packageName, currentMajor, selectionConstraint, npmRegistry)
-      : configuredRange !== undefined
-        ? await getLatestPackageVersion(target.packageName, selectionConstraint, npmRegistry, configuredRange)
-        : await getLatestPackageVersion(target.packageName, selectionConstraint, npmRegistry);
+    let selectedVersion: string;
+    if (selectsSameMajor) {
+      selectedVersion = await getLatestPackageVersionOfMajor(
+        target.packageName,
+        currentMajor,
+        selectionConstraint,
+        npmRegistry,
+      );
+    } else if (configuredRange !== undefined) {
+      selectedVersion = await getLatestPackageVersion(
+        target.packageName,
+        selectionConstraint,
+        npmRegistry,
+        configuredRange,
+      );
+    } else {
+      selectedVersion = await getLatestPackageVersion(target.packageName, selectionConstraint, npmRegistry);
+    }
 
     if (selectedVersion) {
       section[packageName] = target.formatVersion(selectedVersion);

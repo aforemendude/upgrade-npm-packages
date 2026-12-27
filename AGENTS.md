@@ -34,3 +34,18 @@ Anonymous arrow functions passed inline as callbacks may keep a single-line expr
 ```ts
 const normalized = values.map((value) => value.trim());
 ```
+
+### Ternary operators
+
+Do not chain ternary operators. Use `if`/`else` statements when selecting between more than two values.
+
+```ts
+let value: string;
+if (firstCondition) {
+  value = 'first';
+} else if (secondCondition) {
+  value = 'second';
+} else {
+  value = 'third';
+}
+```
