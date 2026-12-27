@@ -90,10 +90,7 @@ describe('upgradeDependencySection', () => {
     expect(section).toEqual({ shared: currentReference });
   });
 
-  it.each([
-    ['@types/node', '^18.1.0', 18, '18.1.0'],
-    ['eslint', '^18', 18, '^18'],
-  ])(
+  it.each([['@types/node', '^18.1.0', 18, '18.1.0']])(
     'keeps %s on its selected major for reference %s',
     async (packageName, currentReference, expectedMajor, selectionConstraint) => {
       const section = { [packageName]: currentReference };
@@ -111,6 +108,60 @@ describe('upgradeDependencySection', () => {
       expect(section).toEqual({ [packageName]: '18.2.0' });
     },
   );
+
+  it.each(['eslint', '@eslint/js'])('does not restrict %s to its current major by default', async (packageName) => {
+    const section = { [packageName]: '^8.0.0' };
+
+    await upgradeDependencySection(section, npmRegistry);
+
+    expect(getLatestPackageVersion).toHaveBeenCalledTimes(1);
+    expect(getLatestPackageVersion).toHaveBeenCalledWith(packageName, '8.0.0', npmRegistry);
+    expect(getLatestPackageVersionOfMajor).not.toHaveBeenCalled();
+    expect(section).toEqual({ [packageName]: '2.0.0' });
+  });
+
+  it('uses a configured range instead of the same-major policy for @types/node', async () => {
+    const upgradeRanges = new Map([['@types/node', '>=20 <21']]);
+    const section = { '@types/node': '^18.1.0' };
+
+    await upgradeDependencySection(section, npmRegistry, upgradeRanges);
+
+    expect(getLatestPackageVersion).toHaveBeenCalledTimes(1);
+    expect(getLatestPackageVersion).toHaveBeenCalledWith('@types/node', '18.1.0', npmRegistry, '>=20 <21');
+    expect(getLatestPackageVersionOfMajor).not.toHaveBeenCalled();
+    expect(section).toEqual({ '@types/node': '2.0.0' });
+  });
+
+  it('keeps the same-major policy for @types/node when the config omits it', async () => {
+    const upgradeRanges = new Map([['eslint', '^8.0.0']]);
+    const section = { '@types/node': '^18.1.0' };
+
+    await upgradeDependencySection(section, npmRegistry, upgradeRanges);
+
+    expect(getLatestPackageVersionOfMajor).toHaveBeenCalledWith('@types/node', 18, '18.1.0', npmRegistry);
+    expect(getLatestPackageVersion).not.toHaveBeenCalled();
+  });
+
+  it('applies a configured range to ordinary dependencies', async () => {
+    const upgradeRanges = new Map([['package', '^2.0.0']]);
+    const section = { package: '^1.2.3' };
+
+    await upgradeDependencySection(section, npmRegistry, upgradeRanges);
+
+    expect(getLatestPackageVersion).toHaveBeenCalledWith('package', '1.2.3', npmRegistry, '^2.0.0');
+    expect(getLatestPackageVersionOfMajor).not.toHaveBeenCalled();
+  });
+
+  it('applies a configured range by aliased registry package name', async () => {
+    const upgradeRanges = new Map([['@types/node', '>=20 <21']]);
+    const section = { 'node-types': 'npm:@types/node@^18.1.0' };
+
+    await upgradeDependencySection(section, npmRegistry, upgradeRanges);
+
+    expect(getLatestPackageVersion).toHaveBeenCalledWith('@types/node', '18.1.0', npmRegistry, '>=20 <21');
+    expect(getLatestPackageVersionOfMajor).not.toHaveBeenCalled();
+    expect(section).toEqual({ 'node-types': 'npm:@types/node@2.0.0' });
+  });
 
   it.each([
     ['eslint', '<9', '<9'],

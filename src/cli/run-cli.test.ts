@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { InvalidUpgradeConfigError } from '../config/read-upgrade-config';
 import { GitWorktreeSafetyError } from '../git/require-clean-git-worktree';
 import { UnsupportedNpmVersionError } from '../npm/validate-npm-version';
 import { PackageJsonSymlinkError } from '../package-json/find-package-json-files';
@@ -72,6 +73,17 @@ describe('runCli', () => {
     expect(process.exit).toHaveBeenCalledTimes(1);
     expect(process.exit).toHaveBeenCalledWith(1);
     expect(logger.error).toHaveBeenCalledWith(symlinkError.message);
+    expect(logger.info).not.toHaveBeenCalled();
+  });
+
+  it('reports an invalid upgrade config and exits with an error', async () => {
+    const configError = new InvalidUpgradeConfigError('Invalid npm SemVer range for typescript.');
+    vi.mocked(runUpgradeCommand).mockRejectedValueOnce(configError);
+
+    await expect(runCli()).rejects.toThrow('process.exit: 1');
+    expect(process.exit).toHaveBeenCalledOnce();
+    expect(process.exit).toHaveBeenCalledWith(1);
+    expect(logger.error).toHaveBeenCalledWith(configError.message);
     expect(logger.info).not.toHaveBeenCalled();
   });
 

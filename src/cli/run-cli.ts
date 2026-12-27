@@ -1,3 +1,4 @@
+import { InvalidUpgradeConfigError } from '../config/read-upgrade-config';
 import { logger } from '../utils/logger';
 import { GitWorktreeSafetyError } from '../git/require-clean-git-worktree';
 import { UnsupportedNpmVersionError } from '../npm/validate-npm-version';
@@ -22,6 +23,7 @@ export const runCli = async (): Promise<void> => {
 
     if (
       error instanceof PackageJsonSymlinkError ||
+      error instanceof InvalidUpgradeConfigError ||
       error instanceof GitWorktreeSafetyError ||
       error instanceof UnsupportedNpmVersionError ||
       error instanceof NoPackageJsonFilesError ||

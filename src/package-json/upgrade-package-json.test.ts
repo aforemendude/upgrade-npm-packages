@@ -47,6 +47,7 @@ describe('upgradePackageJson', () => {
   });
 
   it('upgrades both dependency sections and writes the formatted result', async () => {
+    const upgradeRanges = new Map([['runtime', '^2.0.0']]);
     vi.mocked(fs.readFile).mockResolvedValue(
       JSON.stringify({
         dependencies: { runtime: '1.0.0' },
@@ -63,13 +64,13 @@ describe('upgradePackageJson', () => {
       }
     });
 
-    await upgradePackageJson('/repo/package.json', npmRegistry);
+    await upgradePackageJson('/repo/package.json', npmRegistry, upgradeRanges);
 
     expect(fs.readFile).toHaveBeenCalledTimes(1);
     expect(fs.readFile).toHaveBeenCalledWith('/repo/package.json', 'utf-8');
     expect(upgradeDependencySection).toHaveBeenCalledTimes(2);
-    expect(upgradeDependencySection).toHaveBeenNthCalledWith(1, { runtime: '2.0.0' }, npmRegistry);
-    expect(upgradeDependencySection).toHaveBeenNthCalledWith(2, { development: '3.0.0' }, npmRegistry);
+    expect(upgradeDependencySection).toHaveBeenNthCalledWith(1, { runtime: '2.0.0' }, npmRegistry, upgradeRanges);
+    expect(upgradeDependencySection).toHaveBeenNthCalledWith(2, { development: '3.0.0' }, npmRegistry, upgradeRanges);
     expect(stringifyJsonWithSortedKeys).toHaveBeenCalledTimes(1);
     expect(stringifyJsonWithSortedKeys).toHaveBeenCalledWith({
       dependencies: { runtime: '2.0.0' },
@@ -88,8 +89,8 @@ describe('upgradePackageJson', () => {
     await upgradePackageJson('/repo/package.json', npmRegistry);
 
     expect(vi.mocked(upgradeDependencySection).mock.calls).toEqual([
-      [undefined, npmRegistry],
-      [undefined, npmRegistry],
+      [undefined, npmRegistry, expect.any(Map)],
+      [undefined, npmRegistry, expect.any(Map)],
     ]);
     expect(stringifyJsonWithSortedKeys).toHaveBeenCalledWith({ name: 'package' });
     expect(fs.writeFile).toHaveBeenCalledWith('/repo/package.json', 'formatted package json', 'utf-8');

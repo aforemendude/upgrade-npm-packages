@@ -144,6 +144,67 @@ describe('selectLatestEligibleVersion', () => {
     expect(isVersionDeprecated).not.toHaveBeenCalled();
   });
 
+  it('selects the newest old-enough version that satisfies a configured upgrade range', async () => {
+    const isVersionDeprecated = vi.fn().mockResolvedValue(false);
+
+    await expect(
+      selectLatestEligibleVersion({
+        currentReference: '1.0.0',
+        isVersionDeprecated,
+        minimumPackageAgeDays: 7,
+        upgradeRange: '>=2 <3 || 4.x',
+        versions: ['1.0.0', '2.0.0', '2.1.0', '3.0.0', '4.0.0'],
+        versionTimes: {
+          '1.0.0': daysAgo(30),
+          '2.0.0': daysAgo(20),
+          '2.1.0': daysAgo(10),
+          '3.0.0': daysAgo(30),
+          '4.0.0': daysAgo(1),
+        },
+      }),
+    ).resolves.toBe('2.1.0');
+    expect(isVersionDeprecated).toHaveBeenCalledWith('2.1.0');
+  });
+
+  it('does not bypass the minimum package age for a configured upgrade range', async () => {
+    const isVersionDeprecated = vi.fn().mockResolvedValue(false);
+
+    await expect(
+      selectLatestEligibleVersion({
+        currentReference: '1.0.0',
+        isVersionDeprecated,
+        minimumPackageAgeDays: 7,
+        upgradeRange: '^2.0.0',
+        versions: ['1.0.0', '2.0.0'],
+        versionTimes: {
+          '1.0.0': daysAgo(30),
+          '2.0.0': daysAgo(1),
+        },
+      }),
+    ).resolves.toBe('');
+    expect(isVersionDeprecated).not.toHaveBeenCalled();
+  });
+
+  it('does not downgrade below the current version to satisfy a configured range', async () => {
+    const isVersionDeprecated = vi.fn().mockResolvedValue(false);
+
+    await expect(
+      selectLatestEligibleVersion({
+        currentReference: '3.0.0',
+        isVersionDeprecated,
+        minimumPackageAgeDays: 7,
+        upgradeRange: '^2.0.0',
+        versions: ['1.0.0', '2.0.0', '2.1.0'],
+        versionTimes: {
+          '1.0.0': daysAgo(30),
+          '2.0.0': daysAgo(20),
+          '2.1.0': daysAgo(10),
+        },
+      }),
+    ).resolves.toBe('');
+    expect(isVersionDeprecated).not.toHaveBeenCalled();
+  });
+
   it('preserves an exact current reference newer than every eligible registry version', async () => {
     const isVersionDeprecated = vi.fn().mockResolvedValue(false);
 

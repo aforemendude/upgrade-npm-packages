@@ -72,6 +72,27 @@ upgrade-npm-packages --no-color
 The CLI also disables colors when the applicable output stream is not an interactive terminal, and honors the
 conventional `NO_COLOR` environment variable when it is set to a non-empty value.
 
+## Configuration
+
+To limit which versions may be selected, create `.upgrade-npm-packages.config.json` in the directory where you run the
+command. The file is a JSON object that maps npm package names to version ranges using npm's SemVer range syntax:
+
+```json
+{
+  "@types/node": ">=22 <23",
+  "eslint": "^9.0.0",
+  "typescript": ">=5.0.0 <6.0.0"
+}
+```
+
+Configured ranges limit version selection for both normal dependencies and npm aliases. The selected version must
+satisfy the configured range and still pass the normal deprecation and minimum package age checks, including the
+seven-day delay for packages outside the `@aforemendude` namespace. As with unconfigured dependencies, the selected
+version is written as an exact pin.
+
+The file is optional. Invalid JSON, non-string ranges, and ranges rejected by the npm SemVer parser cause the command to
+exit with an error before any `package.json` files are changed.
+
 For each `package.json` file it finds, the tool:
 
 1. Reads `dependencies` and `devDependencies`.
@@ -101,26 +122,30 @@ where the tool ran `npm install` and identifies every possible install root wher
   prerelease, and same-major filters have been applied.
 - Packages in the `@aforemendude` namespace have no minimum required package age. Other packages prefer the newest
   version that was published at least 7 days ago.
+- If `.upgrade-npm-packages.config.json` sets a range for a package, the selected version must satisfy that range. The
+  configured range replaces the range inferred from the current dependency reference, while the seven-day minimum age
+  still applies.
 - Normal dependencies ignore prerelease versions. If the current dependency reference contains a prerelease version,
   prerelease versions are also eligible.
 - If the current dependency reference contains a SemVer version newer than the latest eligible candidate, that current
   SemVer version is pinned instead of being downgraded. Versions below the current SemVer version are not checked for
   deprecation.
-- If the current dependency reference does not contain a complete SemVer version but is a valid SemVer range, the
-  selected version must satisfy that range. If no satisfying non-deprecated version is at least 7 days old, the earliest
-  satisfying non-deprecated version is pinned.
+- If the current dependency reference does not contain a complete SemVer version but is a valid SemVer range and the
+  package is not configured, the selected version must satisfy that range. If no satisfying non-deprecated version is at
+  least 7 days old, the earliest satisfying non-deprecated version is pinned.
 - Dependency references set to `*` are skipped.
 - Other dependency references are parsed by looking for a SemVer version inside the string. References that do not
   contain a SemVer version and are not valid SemVer ranges do not get downgrade or range protection.
 - Version ranges are not preserved; selected versions are written as exact pins. For example, `^1.2.3` can become
   `2.0.0`.
 
-The following packages are only upgraded within their current major version when the current reference contains or can
-be interpreted as a SemVer major version:
+Unless `.upgrade-npm-packages.config.json` sets a range for it, `@types/node` is only upgraded within its current major
+version when the current reference contains or can be interpreted as a SemVer major version. Setting `@types/node` in
+the configuration file replaces that same-major behavior with the configured range.
 
-- `@eslint/js`
-- `@types/node`
-- `eslint`
+Because npm SemVer ranges cannot express "the same major version as the currently installed version," there is no
+configuration value equivalent to the default `@types/node` same-major rule. Omitting `@types/node` from the file keeps
+that default behavior.
 
 ## Failure Behavior
 
@@ -130,6 +155,8 @@ be interpreted as a SemVer major version:
   the command exits before discovering or processing manifests unless `--allow-dirty` is passed.
 - If a symbolic-link `package.json` is found without `--allow-symlinks`, the command reports its path and exits before
   processing any manifests.
+- If `.upgrade-npm-packages.config.json` cannot be read or parsed, or contains an invalid package range, the command
+  exits before processing any manifests.
 - If no `package.json` files are found, the command logs an error and exits without changing files.
 - If version lookup fails for a dependency, that dependency is skipped.
 - If processing a `package.json` fails, the command stops and exits with an error.
@@ -144,7 +171,7 @@ Production code is grouped by responsibility, and tests are colocated with the m
 ```text
 src/
 ├── cli/           argument parsing, help output, command orchestration, and process lifecycle
-├── config/        dependency-upgrade policy
+├── config/        dependency-upgrade policy and configuration loading
 ├── git/           clean-worktree safety checks
 ├── npm/           npm command execution, registry access, and version selection
 ├── package-json/  manifest discovery, dependency-reference parsing, and manifest upgrades

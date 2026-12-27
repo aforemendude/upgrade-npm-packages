@@ -254,6 +254,13 @@ describe('get-latest-version', () => {
       expect(version).toBe('2.1.0');
     });
 
+    it('should apply a configured upgrade range while still requiring seven-day age', async () => {
+      const npmRegistry = createCachedNpmRegistry();
+
+      await expect(getLatestPackageVersion('range-eligible', '1.0.0', npmRegistry, '>=2 <3')).resolves.toBe('2.1.0');
+      await expect(getLatestPackageVersion('range-current', '1.0.0', npmRegistry, '>=2')).resolves.toBe('');
+    });
+
     it('should return the earliest version satisfying an incomplete range when none are old enough', async () => {
       const version = await getLatestPackageVersion('range-current', '>=2');
       expect(version).toBe('2.1.0');

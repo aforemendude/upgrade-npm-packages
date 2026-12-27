@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { readUpgradeConfig } from '../config/read-upgrade-config';
 import { GitWorktreeSafetyError, requireCleanGitWorktree } from '../git/require-clean-git-worktree';
 import { UnsupportedNpmVersionError, validateNpmVersion } from '../npm/validate-npm-version';
 import { findPackageJsonFiles } from '../package-json/find-package-json-files';
@@ -7,6 +8,10 @@ import { forceReinstallDependencies } from '../reinstall/force-reinstall-depende
 import { logger } from '../utils/logger';
 import { getHelpMessage } from './get-help-message';
 import { NoPackageJsonFilesError, runUpgradeCommand } from './run-upgrade-command';
+
+vi.mock('../config/read-upgrade-config', () => ({
+  readUpgradeConfig: vi.fn().mockResolvedValue(new Map()),
+}));
 
 vi.mock('../package-json/find-package-json-files', () => ({
   findPackageJsonFiles: vi.fn(),
@@ -41,8 +46,12 @@ vi.mock('../utils/logger', () => ({
 }));
 
 describe('runUpgradeCommand', () => {
+  let upgradeRanges: Map<string, string>;
+
   beforeEach(() => {
     vi.clearAllMocks();
+    upgradeRanges = new Map();
+    vi.mocked(readUpgradeConfig).mockResolvedValue(upgradeRanges);
     vi.mocked(validateNpmVersion).mockResolvedValue('12.2.3');
     vi.mocked(requireCleanGitWorktree).mockResolvedValue(undefined);
     vi.mocked(findPackageJsonFiles).mockResolvedValue(['/repo/package.json', '/repo/packages/app/package.json']);
@@ -54,6 +63,7 @@ describe('runUpgradeCommand', () => {
     await runUpgradeCommand({ args: [], workingDirectory: '/repo' });
 
     expect(logger.setColorEnabled).toHaveBeenCalledWith(true);
+    expect(readUpgradeConfig).toHaveBeenCalledWith('/repo');
     expect(validateNpmVersion).toHaveBeenCalledTimes(1);
     expect(requireCleanGitWorktree).toHaveBeenCalledTimes(1);
     expect(requireCleanGitWorktree).toHaveBeenCalledWith('/repo');
@@ -64,8 +74,13 @@ describe('runUpgradeCommand', () => {
       getPackageVersionMetadata: expect.any(Function),
       isPackageVersionDeprecated: expect.any(Function),
     });
-    expect(upgradePackageJson).toHaveBeenNthCalledWith(1, '/repo/package.json', npmRegistry);
-    expect(upgradePackageJson).toHaveBeenNthCalledWith(2, '/repo/packages/app/package.json', npmRegistry);
+    expect(upgradePackageJson).toHaveBeenNthCalledWith(1, '/repo/package.json', npmRegistry, upgradeRanges);
+    expect(upgradePackageJson).toHaveBeenNthCalledWith(
+      2,
+      '/repo/packages/app/package.json',
+      npmRegistry,
+      upgradeRanges,
+    );
     expect(forceReinstallDependencies).not.toHaveBeenCalled();
     expect(logger.info).toHaveBeenCalledWith(
       'Skipping reinstall. Pass --force-reinstall to refresh package locks and node_modules.',
@@ -87,6 +102,22 @@ describe('runUpgradeCommand', () => {
     await runUpgradeCommand({ args: [], workingDirectory: '/repo' });
 
     expect(operationOrder).toEqual(['npm', 'git']);
+  });
+
+  it('passes configured package ranges to every package.json upgrade', async () => {
+    const configuredRanges = new Map([['@types/node', '>=22 <23']]);
+    vi.mocked(readUpgradeConfig).mockResolvedValueOnce(configuredRanges);
+
+    await runUpgradeCommand({ args: [], workingDirectory: '/repo' });
+
+    const npmRegistry = vi.mocked(upgradePackageJson).mock.calls[0]?.[1];
+    expect(upgradePackageJson).toHaveBeenNthCalledWith(1, '/repo/package.json', npmRegistry, configuredRanges);
+    expect(upgradePackageJson).toHaveBeenNthCalledWith(
+      2,
+      '/repo/packages/app/package.json',
+      npmRegistry,
+      configuredRanges,
+    );
   });
 
   it('stops before checking Git or discovering files when the npm version is unsupported', async () => {
@@ -189,8 +220,13 @@ describe('runUpgradeCommand', () => {
 
     expect(upgradePackageJson).toHaveBeenCalledTimes(2);
     const npmRegistry = vi.mocked(upgradePackageJson).mock.calls[0]?.[1];
-    expect(upgradePackageJson).toHaveBeenNthCalledWith(1, '/repo/package.json', npmRegistry);
-    expect(upgradePackageJson).toHaveBeenNthCalledWith(2, '/repo/packages/app/package.json', npmRegistry);
+    expect(upgradePackageJson).toHaveBeenNthCalledWith(1, '/repo/package.json', npmRegistry, upgradeRanges);
+    expect(upgradePackageJson).toHaveBeenNthCalledWith(
+      2,
+      '/repo/packages/app/package.json',
+      npmRegistry,
+      upgradeRanges,
+    );
     expect(forceReinstallDependencies).toHaveBeenCalledTimes(1);
     expect(forceReinstallDependencies).toHaveBeenCalledWith('/repo');
     expect(logger.success).not.toHaveBeenCalled();
@@ -206,7 +242,7 @@ describe('runUpgradeCommand', () => {
 
     expect(findPackageJsonFiles).toHaveBeenCalledWith('/repo', { allowSymlinks: true });
     expect(upgradePackageJson).toHaveBeenCalledTimes(1);
-    expect(upgradePackageJson).toHaveBeenCalledWith('/outside/shared-manifest.json', expect.any(Object));
+    expect(upgradePackageJson).toHaveBeenCalledWith('/outside/shared-manifest.json', expect.any(Object), upgradeRanges);
   });
 
   it('stops before processing any files when a symlink is not explicitly allowed', async () => {
@@ -229,6 +265,7 @@ describe('runUpgradeCommand', () => {
 
     expect(logger.info).toHaveBeenCalledWith(getHelpMessage());
     expect(validateNpmVersion).not.toHaveBeenCalled();
+    expect(readUpgradeConfig).not.toHaveBeenCalled();
     expect(requireCleanGitWorktree).not.toHaveBeenCalled();
     expect(findPackageJsonFiles).not.toHaveBeenCalled();
     expect(upgradePackageJson).not.toHaveBeenCalled();
@@ -257,7 +294,7 @@ describe('runUpgradeCommand', () => {
     );
 
     expect(upgradePackageJson).toHaveBeenCalledTimes(1);
-    expect(upgradePackageJson).toHaveBeenCalledWith('/repo/package.json', expect.any(Object));
+    expect(upgradePackageJson).toHaveBeenCalledWith('/repo/package.json', expect.any(Object), upgradeRanges);
     expect(forceReinstallDependencies).not.toHaveBeenCalled();
     expect(logger.success).not.toHaveBeenCalled();
   });

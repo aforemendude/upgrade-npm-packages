@@ -1,4 +1,5 @@
 import * as fs from 'fs/promises';
+import type { PackageUpgradeRanges } from '../config/read-upgrade-config';
 import { createCachedNpmRegistry, type NpmRegistry } from '../npm/npm-registry';
 import { logger } from '../utils/logger';
 import { stringifyJsonWithSortedKeys } from '../utils/stringify-json';
@@ -13,13 +14,14 @@ type PackageJson = Record<string, unknown> & {
 export const upgradePackageJson = async (
   filePath: string,
   npmRegistry: NpmRegistry = createCachedNpmRegistry(),
+  upgradeRanges: PackageUpgradeRanges = new Map(),
 ): Promise<void> => {
   try {
     const content = await fs.readFile(filePath, 'utf-8');
     const packageJson = JSON.parse(content) as PackageJson;
 
-    await upgradeDependencySection(packageJson.dependencies, npmRegistry);
-    await upgradeDependencySection(packageJson.devDependencies, npmRegistry);
+    await upgradeDependencySection(packageJson.dependencies, npmRegistry, upgradeRanges);
+    await upgradeDependencySection(packageJson.devDependencies, npmRegistry, upgradeRanges);
 
     const formattedJson = stringifyJsonWithSortedKeys(packageJson);
     await fs.writeFile(filePath, formattedJson, 'utf-8');

@@ -7,6 +7,7 @@ type SelectLatestVersionOptions = {
   currentReference?: string;
   isVersionDeprecated: (version: string) => Promise<boolean>;
   minimumPackageAgeDays: number;
+  upgradeRange?: string;
   versions: string[];
   versionTimes: PackageVersionTimes;
 };
@@ -44,17 +45,19 @@ export const selectLatestEligibleVersion = async ({
   currentReference,
   isVersionDeprecated,
   minimumPackageAgeDays,
+  upgradeRange,
   versions,
   versionTimes,
 }: SelectLatestVersionOptions): Promise<string> => {
   const currentParsedVersion = currentReference ? parse(currentReference) : null;
   const currentVersion = currentParsedVersion?.version;
-  const rangeReference = getRangeReference(currentReference);
+  const rangeReference = upgradeRange ?? getRangeReference(currentReference);
   const allowPrerelease = currentParsedVersion
     ? currentParsedVersion.prerelease.length > 0
     : rangeReference
       ? rangeAllowsPrerelease(rangeReference)
       : false;
+  const includePrerelease = upgradeRange ? (currentParsedVersion?.prerelease.length ?? 0) > 0 : allowPrerelease;
   const ageEligibleVersions: string[] = [];
   const satisfyingRangeVersions: string[] = [];
   const deprecationResults = new Map<string, boolean>();
@@ -80,7 +83,7 @@ export const selectLatestEligibleVersion = async ({
     if (rangeReference) {
       if (
         !satisfies(version, rangeReference, {
-          includePrerelease: allowPrerelease,
+          includePrerelease,
         })
       ) {
         continue;
@@ -108,7 +111,7 @@ export const selectLatestEligibleVersion = async ({
     }
   }
 
-  if (rangeReference) {
+  if (rangeReference && upgradeRange === undefined) {
     satisfyingRangeVersions.sort((a, b) => -rcompare(a, b));
     for (const version of satisfyingRangeVersions) {
       if (!(await isCandidateDeprecated(version))) {
@@ -116,6 +119,10 @@ export const selectLatestEligibleVersion = async ({
       }
     }
 
+    return '';
+  }
+
+  if (rangeReference) {
     return '';
   }
 

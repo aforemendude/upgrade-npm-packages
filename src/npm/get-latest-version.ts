@@ -8,13 +8,14 @@ type LatestVersionRequest = {
   currentReference?: string;
   major?: number;
   packageName: string;
+  upgradeRange?: string;
 };
 
 const getMinimumPackageAgeDays = (packageName: string): number =>
   packageName.startsWith(MINIMUM_PACKAGE_AGE_EXEMPT_SCOPE) ? 0 : MINIMUM_PACKAGE_AGE_DAYS;
 
 const fetchLatestEligibleVersion = async (
-  { currentReference, major, packageName }: LatestVersionRequest,
+  { currentReference, major, packageName, upgradeRange }: LatestVersionRequest,
   npmRegistry: NpmRegistry,
 ): Promise<string> => {
   const { versions, versionTimes } = await npmRegistry.getPackageVersionMetadata(packageName);
@@ -25,6 +26,7 @@ const fetchLatestEligibleVersion = async (
     currentReference,
     isVersionDeprecated: (version) => npmRegistry.isPackageVersionDeprecated(packageName, version),
     minimumPackageAgeDays: getMinimumPackageAgeDays(packageName),
+    upgradeRange,
     versions: matchingVersions,
     versionTimes,
   });
@@ -47,9 +49,10 @@ export const getLatestPackageVersion = async (
   packageName: string,
   currentReference?: string,
   npmRegistry: NpmRegistry = uncachedNpmRegistry,
+  upgradeRange?: string,
 ): Promise<string> =>
   safelyFetchLatestVersion(
-    { packageName, currentReference },
+    { packageName, currentReference, upgradeRange },
     `Could not determine an eligible version for ${packageName}. Skipping...`,
     npmRegistry,
   );

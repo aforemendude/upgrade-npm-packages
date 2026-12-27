@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Read an optional `.upgrade-npm-packages.config.json` file from the working directory and limit each configured
+  package's upgrades to an npm SemVer range while retaining the deprecation and seven-day minimum package age checks.
+
+### Changed
+
+- Allow `eslint` and `@eslint/js` to upgrade across major versions.
+- Keep `@types/node` on its current major version by default, unless `.upgrade-npm-packages.config.json` explicitly
+  configures a range for it.
+
 ## 5.1.0 - 2026-12-25
 
 ### Added

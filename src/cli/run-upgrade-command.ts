@@ -1,4 +1,5 @@
 import { name, version } from '../../package.json';
+import { readUpgradeConfig } from '../config/read-upgrade-config';
 import { requireCleanGitWorktree } from '../git/require-clean-git-worktree';
 import { createCachedNpmRegistry } from '../npm/npm-registry';
 import { validateNpmVersion } from '../npm/validate-npm-version';
@@ -40,6 +41,8 @@ export const runUpgradeCommand = async ({ args, workingDirectory }: RunUpgradeCo
     await requireCleanGitWorktree(workingDirectory);
   }
 
+  const upgradeRanges = await readUpgradeConfig(workingDirectory);
+
   logger.info(`Starting search for package.json files in ${workingDirectory}...`);
   const packageJsonFiles = await findPackageJsonFiles(workingDirectory, {
     allowSymlinks: options.allowSymlinks,
@@ -57,7 +60,7 @@ export const runUpgradeCommand = async ({ args, workingDirectory }: RunUpgradeCo
   const npmRegistry = createCachedNpmRegistry();
   for (const filePath of packageJsonFiles) {
     logger.info(`Processing ${filePath}...`);
-    await upgradePackageJson(filePath, npmRegistry);
+    await upgradePackageJson(filePath, npmRegistry, upgradeRanges);
   }
 
   if (options.forceReinstall) {
