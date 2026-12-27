@@ -6,8 +6,8 @@ export type NpmCommandResult = {
   stdout: string;
 };
 
-export const runNpmCommand = (args: string[], options: ExecFileOptions = {}): Promise<NpmCommandResult> =>
-  new Promise((resolve, reject) => {
+export const runNpmCommand = (args: string[], options: ExecFileOptions = {}): Promise<NpmCommandResult> => {
+  return new Promise((resolve, reject) => {
     const child = spawn('npm', args, { ...options, shell: false });
     let stdout = '';
     let stderr = '';
@@ -36,3 +36,4 @@ export const runNpmCommand = (args: string[], options: ExecFileOptions = {}): Pr
       resolve({ stdout, stderr });
     });
   });
+};

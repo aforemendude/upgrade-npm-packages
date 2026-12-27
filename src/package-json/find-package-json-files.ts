@@ -33,7 +33,9 @@ export const findPackageJsonFiles = async (
 
       return entry.dirent.isFile() || entry.dirent.isSymbolicLink();
     },
-    shouldTraverseDirectory: ({ dirent }) => dirent.name !== NODE_MODULES_DIRECTORY_NAME,
+    shouldTraverseDirectory: ({ dirent }) => {
+      return dirent.name !== NODE_MODULES_DIRECTORY_NAME;
+    },
   });
 
   if (!allowSymlinks) {

@@ -84,8 +84,9 @@ export const createCachedNpmRegistry = (registry: NpmRegistry = uncachedNpmRegis
   const packageVersionDeprecations = new Map<string, Map<string, Promise<boolean>>>();
 
   return {
-    getPackageVersionMetadata: (packageName) =>
-      getCachedPromise(packageMetadata, packageName, () => registry.getPackageVersionMetadata(packageName)),
+    getPackageVersionMetadata: (packageName) => {
+      return getCachedPromise(packageMetadata, packageName, () => registry.getPackageVersionMetadata(packageName));
+    },
     isPackageVersionDeprecated: (packageName, version) => {
       let versionDeprecations = packageVersionDeprecations.get(packageName);
       if (!versionDeprecations) {

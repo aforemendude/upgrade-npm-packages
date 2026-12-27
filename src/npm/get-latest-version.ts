@@ -11,8 +11,9 @@ type LatestVersionRequest = {
   upgradeRange?: string;
 };
 
-const getMinimumPackageAgeDays = (packageName: string): number =>
-  packageName.startsWith(MINIMUM_PACKAGE_AGE_EXEMPT_SCOPE) ? 0 : MINIMUM_PACKAGE_AGE_DAYS;
+const getMinimumPackageAgeDays = (packageName: string): number => {
+  return packageName.startsWith(MINIMUM_PACKAGE_AGE_EXEMPT_SCOPE) ? 0 : MINIMUM_PACKAGE_AGE_DAYS;
+};
 
 const fetchLatestEligibleVersion = async (
   { currentReference, major, packageName, upgradeRange }: LatestVersionRequest,
@@ -24,7 +25,9 @@ const fetchLatestEligibleVersion = async (
 
   return selectLatestEligibleVersion({
     currentReference,
-    isVersionDeprecated: (version) => npmRegistry.isPackageVersionDeprecated(packageName, version),
+    isVersionDeprecated: (version) => {
+      return npmRegistry.isPackageVersionDeprecated(packageName, version);
+    },
     minimumPackageAgeDays: getMinimumPackageAgeDays(packageName),
     upgradeRange,
     versions: matchingVersions,
@@ -50,21 +53,23 @@ export const getLatestPackageVersion = async (
   currentReference?: string,
   npmRegistry: NpmRegistry = uncachedNpmRegistry,
   upgradeRange?: string,
-): Promise<string> =>
-  safelyFetchLatestVersion(
+): Promise<string> => {
+  return safelyFetchLatestVersion(
     { packageName, currentReference, upgradeRange },
     `Could not determine an eligible version for ${packageName}. Skipping...`,
     npmRegistry,
   );
+};
 
 export const getLatestPackageVersionOfMajor = async (
   packageName: string,
   major: number,
   currentReference?: string,
   npmRegistry: NpmRegistry = uncachedNpmRegistry,
-): Promise<string> =>
-  safelyFetchLatestVersion(
+): Promise<string> => {
+  return safelyFetchLatestVersion(
     { packageName, currentReference, major },
     `Could not determine an eligible version for ${packageName} in major ${major}. Skipping...`,
     npmRegistry,
   );
+};

@@ -13,11 +13,13 @@ export class InvalidUpgradeConfigError extends Error {
   }
 }
 
-const isFileNotFoundError = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
+const isFileNotFoundError = (error: unknown): boolean => {
+  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
+};
 
-const isJsonObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isJsonObject = (value: unknown): value is Record<string, unknown> => {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+};
 
 export const readUpgradeConfig = async (workingDirectory: string): Promise<PackageUpgradeRanges> => {
   const configPath = path.join(workingDirectory, UPGRADE_CONFIG_FILE_NAME);

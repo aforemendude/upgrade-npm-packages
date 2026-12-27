@@ -7,8 +7,9 @@ export type DependencyUpgradeTarget = {
   versionReference: string | undefined;
 };
 
-const isUpgradeableRegistryReference = (result: npmPackageArg.Result): result is npmPackageArg.RegistryResult =>
-  result.registry && (result.type === 'version' || result.type === 'range' || result.type === 'tag');
+const isUpgradeableRegistryReference = (result: npmPackageArg.Result): result is npmPackageArg.RegistryResult => {
+  return result.registry && (result.type === 'version' || result.type === 'range' || result.type === 'tag');
+};
 
 export const resolveDependencyUpgradeTarget = (
   packageName: string,
@@ -24,7 +25,9 @@ export const resolveDependencyUpgradeTarget = (
 
   if (isUpgradeableRegistryReference(parsedReference)) {
     return {
-      formatVersion: (version) => version,
+      formatVersion: (version) => {
+        return version;
+      },
       packageName,
       versionReference,
     };
@@ -40,7 +43,9 @@ export const resolveDependencyUpgradeTarget = (
   }
 
   return {
-    formatVersion: (version) => `npm:${targetPackageName}@${version}`,
+    formatVersion: (version) => {
+      return `npm:${targetPackageName}@${version}`;
+    },
     packageName: targetPackageName,
     versionReference: versionReference === `npm:${targetPackageName}` ? undefined : parsedReference.subSpec.rawSpec,
   };

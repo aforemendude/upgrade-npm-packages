@@ -74,14 +74,18 @@ describe('parseCliArguments', () => {
   });
 
   it('rejects unknown options in strict mode', () => {
-    const parseUnknownOption = () => parseCliArguments(['--unknown']);
+    const parseUnknownOption = () => {
+      return parseCliArguments(['--unknown']);
+    };
 
     expect(parseUnknownOption).toThrow(CliUsageError);
     expect(parseUnknownOption).toThrow("Unknown option '--unknown'");
   });
 
   it('rejects positional arguments in strict mode', () => {
-    const parsePositionalArgument = () => parseCliArguments(['packages/app']);
+    const parsePositionalArgument = () => {
+      return parseCliArguments(['packages/app']);
+    };
 
     expect(parsePositionalArgument).toThrow(CliUsageError);
     expect(parsePositionalArgument).toThrow(

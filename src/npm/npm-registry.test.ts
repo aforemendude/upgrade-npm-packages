@@ -123,10 +123,12 @@ describe('npm-registry', () => {
       versionTimes: { '1.0.0': '2025-01-01T00:00:00.000Z' },
     };
 
-    const createRegistry = (): NpmRegistry => ({
-      getPackageVersionMetadata: vi.fn().mockResolvedValue(metadata),
-      isPackageVersionDeprecated: vi.fn().mockResolvedValue(false),
-    });
+    const createRegistry = (): NpmRegistry => {
+      return {
+        getPackageVersionMetadata: vi.fn().mockResolvedValue(metadata),
+        isPackageVersionDeprecated: vi.fn().mockResolvedValue(false),
+      };
+    };
 
     it('reuses in-flight and completed package metadata requests by package name', async () => {
       const registry = createRegistry();

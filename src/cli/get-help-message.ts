@@ -8,8 +8,8 @@ import {
 
 const commandName = Object.keys(bin)[0] ?? name;
 
-export const getHelpMessage = (): string =>
-  [
+export const getHelpMessage = (): string => {
+  return [
     `Usage: ${commandName} [options]`,
     '',
     'Options:',
@@ -19,3 +19,4 @@ export const getHelpMessage = (): string =>
     `  ${NO_COLOR_ARGUMENT}         Disable ANSI colors in output`,
     '  -h, --help         Show this help message',
   ].join('\n');
+};

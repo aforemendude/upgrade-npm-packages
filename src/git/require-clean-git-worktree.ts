@@ -9,8 +9,8 @@ export class GitWorktreeSafetyError extends Error {
   }
 }
 
-const getGitStatus = (workingDirectory: string): Promise<string> =>
-  new Promise((resolve, reject) => {
+const getGitStatus = (workingDirectory: string): Promise<string> => {
+  return new Promise((resolve, reject) => {
     const child = spawn('git', [...GIT_STATUS_ARGUMENTS], {
       cwd: workingDirectory,
       shell: false,
@@ -47,6 +47,7 @@ const getGitStatus = (workingDirectory: string): Promise<string> =>
       resolve(stdout);
     });
   });
+};
 
 export const requireCleanGitWorktree = async (workingDirectory: string): Promise<void> => {
   const status = await getGitStatus(workingDirectory);

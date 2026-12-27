@@ -11,8 +11,9 @@ export class ReinstallSafetyError extends Error {
   }
 }
 
-const pathsReferToSameLocation = (firstPath: string, secondPath: string): boolean =>
-  path.resolve(firstPath) === path.resolve(secondPath);
+const pathsReferToSameLocation = (firstPath: string, secondPath: string): boolean => {
+  return path.resolve(firstPath) === path.resolve(secondPath);
+};
 
 export const forceReinstallDependencies = async (workingDirectory: string): Promise<void> => {
   const targets = await findReinstallTargets(workingDirectory);

@@ -3,7 +3,9 @@ import { selectLatestEligibleVersion } from './select-latest-version';
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000;
 const NOW = new Date('2026-01-15T12:00:00.000Z').getTime();
-const daysAgo = (days: number): string => new Date(NOW - days * MILLISECONDS_PER_DAY).toISOString();
+const daysAgo = (days: number): string => {
+  return new Date(NOW - days * MILLISECONDS_PER_DAY).toISOString();
+};
 
 describe('selectLatestEligibleVersion', () => {
   beforeEach(() => {

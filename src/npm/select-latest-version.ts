@@ -38,8 +38,9 @@ const getRangeReference = (currentReference: string | undefined): string | undef
   return validRange(currentReference) ? currentReference : undefined;
 };
 
-const rangeAllowsPrerelease = (rangeReference: string): boolean =>
-  (minVersion(rangeReference)?.prerelease.length ?? 0) > 0;
+const rangeAllowsPrerelease = (rangeReference: string): boolean => {
+  return (minVersion(rangeReference)?.prerelease.length ?? 0) > 0;
+};
 
 export const selectLatestEligibleVersion = async ({
   currentReference,

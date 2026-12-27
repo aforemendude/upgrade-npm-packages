@@ -1,6 +1,8 @@
 type SortContext = 'root' | 'regular' | 'exports' | 'imports' | 'conditions';
 
-const isObject = (value: unknown): value is object => value !== null && typeof value === 'object';
+const isObject = (value: unknown): value is object => {
+  return value !== null && typeof value === 'object';
+};
 
 const isEnumerableStringKey = (value: object, key: string | symbol): key is string => {
   return typeof key === 'string' && Object.prototype.propertyIsEnumerable.call(value, key);
@@ -58,11 +60,15 @@ export const stringifyJsonWithSortedKeys = (value: unknown): string => {
 
     const handler: ProxyHandler<object> = {
       // Accessors should receive the original object, as they do with JSON.stringify(value).
-      get: (target, key) => Reflect.get(target, key, target),
+      get: (target, key) => {
+        return Reflect.get(target, key, target);
+      },
     };
 
     if (!Array.isArray(currentValue)) {
-      handler.ownKeys = (target) => getOrderedOwnKeys(target, context);
+      handler.ownKeys = (target) => {
+        return getOrderedOwnKeys(target, context);
+      };
     }
 
     const proxy = new Proxy(currentValue, handler);

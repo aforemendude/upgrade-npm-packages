@@ -12,10 +12,15 @@ export type ReinstallTargets = {
 
 export const findReinstallTargets = async (startingDirectory: string): Promise<ReinstallTargets> => {
   const entries = await findFileSystemEntriesRecursively(startingDirectory, {
-    matches: ({ dirent }) =>
-      (dirent.isFile() && dirent.name === PACKAGE_LOCK_FILE_NAME) ||
-      (dirent.isDirectory() && dirent.name === NODE_MODULES_DIRECTORY_NAME),
-    shouldTraverseDirectory: ({ dirent }) => dirent.name !== NODE_MODULES_DIRECTORY_NAME,
+    matches: ({ dirent }) => {
+      return (
+        (dirent.isFile() && dirent.name === PACKAGE_LOCK_FILE_NAME) ||
+        (dirent.isDirectory() && dirent.name === NODE_MODULES_DIRECTORY_NAME)
+      );
+    },
+    shouldTraverseDirectory: ({ dirent }) => {
+      return dirent.name !== NODE_MODULES_DIRECTORY_NAME;
+    },
   });
 
   const targets: ReinstallTargets = {

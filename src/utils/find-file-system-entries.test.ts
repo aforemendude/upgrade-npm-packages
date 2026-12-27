@@ -11,12 +11,17 @@ vi.mock('fs/promises', async () => {
   };
 });
 
-const createDirent = (name: string, type: 'directory' | 'file'): Dirent =>
-  ({
+const createDirent = (name: string, type: 'directory' | 'file'): Dirent => {
+  return {
     name,
-    isDirectory: () => type === 'directory',
-    isFile: () => type === 'file',
-  }) as Dirent;
+    isDirectory: () => {
+      return type === 'directory';
+    },
+    isFile: () => {
+      return type === 'file';
+    },
+  } as Dirent;
+};
 
 describe('findFileSystemEntriesRecursively', () => {
   beforeEach(() => {
@@ -36,8 +41,12 @@ describe('findFileSystemEntriesRecursively', () => {
 
     await expect(
       findFileSystemEntriesRecursively('/repo', {
-        matches: ({ dirent }) => dirent.isFile() && dirent.name === 'package.json',
-        shouldTraverseDirectory: ({ dirent }) => dirent.name !== 'ignored',
+        matches: ({ dirent }) => {
+          return dirent.isFile() && dirent.name === 'package.json';
+        },
+        shouldTraverseDirectory: ({ dirent }) => {
+          return dirent.name !== 'ignored';
+        },
       }),
     ).resolves.toEqual([
       { dirent: rootPackage, path: '/repo/package.json' },
@@ -60,7 +69,9 @@ describe('findFileSystemEntriesRecursively', () => {
 
     await expect(
       findFileSystemEntriesRecursively('/repo', {
-        matches: ({ dirent }) => dirent.name === 'match.txt',
+        matches: ({ dirent }) => {
+          return dirent.name === 'match.txt';
+        },
       }),
     ).resolves.toEqual([{ dirent: nestedFile, path: '/repo/nested/match.txt' }]);
   });
@@ -71,7 +82,9 @@ describe('findFileSystemEntriesRecursively', () => {
 
     await expect(
       findFileSystemEntriesRecursively('/repo', {
-        matches: () => true,
+        matches: () => {
+          return true;
+        },
       }),
     ).rejects.toBe(readError);
   });

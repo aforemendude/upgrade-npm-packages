@@ -12,13 +12,20 @@ vi.mock('fs/promises', async () => {
   };
 });
 
-const createDirent = (name: string, type: 'directory' | 'file' | 'symbolic-link'): Dirent =>
-  ({
+const createDirent = (name: string, type: 'directory' | 'file' | 'symbolic-link'): Dirent => {
+  return {
     name,
-    isDirectory: () => type === 'directory',
-    isFile: () => type === 'file',
-    isSymbolicLink: () => type === 'symbolic-link',
-  }) as Dirent;
+    isDirectory: () => {
+      return type === 'directory';
+    },
+    isFile: () => {
+      return type === 'file';
+    },
+    isSymbolicLink: () => {
+      return type === 'symbolic-link';
+    },
+  } as Dirent;
+};
 
 describe('findPackageJsonFiles', () => {
   it('finds regular package.json files while skipping node_modules', async () => {

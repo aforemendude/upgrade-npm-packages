@@ -11,12 +11,17 @@ vi.mock('fs/promises', async () => {
   };
 });
 
-const createDirent = (name: string, isDirectory: boolean): Dirent =>
-  ({
+const createDirent = (name: string, isDirectory: boolean): Dirent => {
+  return {
     name,
-    isDirectory: () => isDirectory,
-    isFile: () => !isDirectory,
-  }) as Dirent;
+    isDirectory: () => {
+      return isDirectory;
+    },
+    isFile: () => {
+      return !isDirectory;
+    },
+  } as Dirent;
+};
 
 describe('findReinstallTargets', () => {
   it('collects every deletion target but requires both target types for an install root', async () => {
